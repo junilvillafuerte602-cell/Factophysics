@@ -23,7 +23,8 @@ jobs:
         run: |
           unzip -o factophysics*.zip
           cd factophysics
-          gradle build
+          sed -i 's/47\.3\.0/47.4.32/' build.gradle
+          gradle build --refresh-dependencies
 
       - uses: actions/upload-artifact@v4
         with:
