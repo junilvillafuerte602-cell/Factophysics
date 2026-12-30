@@ -21,10 +21,17 @@ jobs:
 
       - name: Unzip and build
         run: |
-          unzip -o factophysics*.zip
+          unzip -oq factophysics*.zip
           cd factophysics
           sed -i 's/47\.3\.0/47.4.32/' build.gradle
-          gradle build --refresh-dependencies
+          set -o pipefail
+          for try in 1 2 3 4 5; do
+            echo "=== Attempt $try ==="
+            if gradle build --refresh-dependencies 2>&1 | tee log.txt; then exit 0; fi
+            if grep -q "compileJava FAILED" log.txt; then exit 1; fi
+            sleep 90
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
